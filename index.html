@@ -1,0 +1,589 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <title>KBL Urlaubsplaner – Demo</title>
+    <script>
+        (function () {
+            const theme = localStorage.getItem("kbl-urlaub-theme") || "dark";
+            document.documentElement.dataset.theme = theme;
+        }());
+    </script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="print.css" media="print">
+</head>
+<body>
+    <section id="login-view" class="login-view">
+        <div class="login-art" aria-hidden="true">
+            <div class="login-orbit orbit-one"></div>
+            <div class="login-orbit orbit-two"></div>
+            <div class="calendar-art">
+                <span id="calendar-art-month">JAN</span>
+                <strong id="calendar-art-day">12</strong>
+                <small>Urlaub eingeplant</small>
+            </div>
+        </div>
+        <div class="login-panel">
+            <a class="brand brand-login" href="#" aria-label="KBL Urlaubsplaner">
+                <span class="brand-mark">KBL</span>
+                <span>
+                    <b>Urlaubsplaner</b>
+                    <small id="login-brand-subtitle">Betriebssystem · Demo</small>
+                </span>
+            </a>
+
+            <div class="login-copy">
+                <span class="eyebrow">Digital statt Papier</span>
+                <h1>Urlaub einfach planen.</h1>
+                <p id="login-description">Schichtgerecht, übersichtlich und mit direkter Konfliktprüfung – auf dem Handy oder am Terminal.</p>
+            </div>
+
+            <form id="login-form" class="login-form">
+                <label>
+                    <span>Vorname</span>
+                    <input id="login-firstname" name="firstname" autocomplete="given-name" placeholder="z. B. Lara">
+                </label>
+                <label>
+                    <span>Nachname</span>
+                    <input id="login-lastname" name="lastname" autocomplete="family-name" placeholder="z. B. Neumann">
+                </label>
+                <label>
+                    <span>PIN</span>
+                    <input id="login-pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="current-password" placeholder="4-stellig" required>
+                </label>
+                <p id="login-error" class="form-error" hidden></p>
+                <button class="button button-primary button-large" type="submit">Anmelden</button>
+            </form>
+
+            <div class="demo-logins">
+                <div class="demo-logins-title">
+                    <span>Demo-Zugänge</span>
+                    <small>Zum Ausprobieren anklicken</small>
+                </div>
+                <div class="demo-login-grid">
+                    <button type="button" class="demo-login" data-email="lara.neumann">
+                        <span class="avatar avatar-cyan">LN</span>
+                        <span><b>Lara Neumann</b><small>Mitarbeiterin · PIN 1234</small></span>
+                    </button>
+                    <button type="button" class="demo-login" data-email="felix.winter">
+                        <span class="avatar avatar-violet">FW</span>
+                        <span><b>Felix Winter</b><small>Anlagenführer · PIN 2345</small></span>
+                    </button>
+                    <button type="button" class="demo-login" data-email="maren.keller">
+                        <span class="avatar avatar-amber">MK</span>
+                        <span><b>Maren Keller</b><small>Geschäftsleitung · PIN 3456</small></span>
+                    </button>
+                </div>
+            </div>
+            <div class="login-footer">
+                <span>Offline-Demo · Daten bleiben in diesem Browser</span>
+                <button id="login-theme-toggle" class="icon-button" type="button" aria-label="Darstellung wechseln">◐</button>
+            </div>
+        </div>
+    </section>
+
+    <div id="app-view" class="app-shell" hidden>
+        <header class="topbar">
+            <div class="topbar-left">
+                <button id="mobile-menu" class="icon-button mobile-only" type="button" aria-label="Menü öffnen">☰</button>
+                <a class="brand" href="#dashboard" data-view-target="dashboard">
+                    <span class="brand-mark">KBL</span>
+                    <span class="brand-copy">
+                        <b>Werkstatt</b>
+                        <small>Betriebssystem</small>
+                    </span>
+                </a>
+                <span class="topbar-divider"></span>
+                <div class="breadcrumb">Personal / <strong id="breadcrumb-view">Übersicht</strong></div>
+            </div>
+            <div class="topbar-actions">
+                <span class="role-pill" id="current-role"></span>
+                <button id="theme-toggle" class="icon-button" type="button" aria-label="Darstellung wechseln" title="Hell-/Dunkelmodus">◐</button>
+                <button id="user-menu-button" class="user-button" type="button" aria-expanded="false">
+                    <span id="current-avatar" class="avatar avatar-cyan">LN</span>
+                    <span class="user-button-copy"><b id="current-user-name"></b><small>Angemeldet</small></span>
+                    <span aria-hidden="true">⌄</span>
+                </button>
+                <div id="user-menu" class="user-menu" hidden>
+                    <button type="button" data-action="change-pin">PIN ändern</button>
+                    <button type="button" data-action="reset-demo">Demodaten zurücksetzen</button>
+                    <button type="button" data-action="logout">Abmelden</button>
+                </div>
+            </div>
+        </header>
+
+        <aside id="sidebar" class="sidebar">
+            <div class="site-select">Urlaub &amp; Personalplanung</div>
+            <nav class="sidebar-nav" aria-label="Hauptnavigation">
+                <button class="nav-item active" type="button" data-view="dashboard">
+                    <span class="nav-icon">⌂</span><span>Übersicht</span>
+                </button>
+                <button class="nav-item employee-nav" type="button" data-view="my-vacation">
+                    <span class="nav-icon">＋</span><span>Mein Urlaub</span>
+                </button>
+                <button class="nav-item" type="button" data-view="calendar">
+                    <span class="nav-icon">▦</span><span>Teamkalender</span>
+                </button>
+                <button class="nav-item approver-nav" type="button" data-view="approvals">
+                    <span class="nav-icon">✓</span><span>Freigaben</span><span id="approval-badge" class="nav-badge" hidden>0</span>
+                </button>
+                <button class="nav-item admin-nav" type="button" data-view="admin">
+                    <span class="nav-icon">⚙</span><span>Verwaltung</span>
+                </button>
+            </nav>
+            <div class="sidebar-status">
+                <span class="status-light"></span>
+                <span><b>Offline bereit</b><small>Demo läuft lokal</small></span>
+            </div>
+        </aside>
+
+        <main id="main-content" class="main-content">
+            <section id="view-dashboard" class="app-page active" data-page="dashboard">
+                <div class="page-heading">
+                    <div>
+                        <span class="eyebrow">Guten Tag, <span data-current-firstname></span></span>
+                        <h1>Dein Urlaubscenter</h1>
+                        <p id="dashboard-subtitle">Alle Anträge und Termine auf einen Blick.</p>
+                    </div>
+                    <div class="heading-actions">
+                        <button class="button button-secondary" type="button" data-view="calendar">Kalender öffnen</button>
+                        <button class="button button-primary employee-only" type="button" data-action="open-request">Urlaub beantragen</button>
+                    </div>
+                </div>
+
+                <div id="reminder-banner" class="notice notice-warning" hidden>
+                    <span class="notice-icon">↗</span>
+                    <div><b>Dein Urlaub startet bald</b><p id="reminder-text"></p></div>
+                    <button class="notice-close" type="button" data-action="dismiss-reminder" aria-label="Erinnerung schließen">×</button>
+                </div>
+
+                <div class="stats-grid">
+                    <article class="stat-card">
+                        <div class="stat-icon icon-blue">Σ</div>
+                        <div><span>Jahresanspruch</span><strong id="stat-entitlement">0</strong><small>Tage in 2027</small></div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-icon icon-green">✓</div>
+                        <div><span>Genehmigt</span><strong id="stat-approved">0</strong><small>Tage Urlaub</small></div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-icon icon-amber">◷</div>
+                        <div><span>Offene Tage</span><strong id="stat-pending">0</strong><small>eingereicht</small></div>
+                    </article>
+                    <article class="stat-card stat-card-accent">
+                        <div class="stat-icon icon-violet">◫</div>
+                        <div><span>Verfügbar</span><strong id="stat-remaining">0</strong><small>Tage Resturlaub</small></div>
+                    </article>
+                </div>
+
+                <div class="dashboard-grid">
+                    <section class="panel panel-wide">
+                        <div class="panel-header">
+                            <div><span class="eyebrow">Termine</span><h2>Nächste Urlaube im Team</h2></div>
+                            <button class="text-button" type="button" data-view="calendar">Alle anzeigen →</button>
+                        </div>
+                        <div id="upcoming-list" class="upcoming-list"></div>
+                    </section>
+                    <section class="panel">
+                        <div class="panel-header">
+                            <div><span class="eyebrow">Sicherheit</span><h2>Belegung prüfen</h2></div>
+                        </div>
+                        <div id="dashboard-conflicts" class="conflict-summary"></div>
+                    </section>
+                </div>
+
+                <section class="panel">
+                    <div class="panel-header">
+                        <div><span class="eyebrow">Meine Vorgänge</span><h2>Aktuelle Urlaubsanträge</h2></div>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="data-table">
+                            <thead>
+                                <tr><th>Zeitraum</th><th>Tage</th><th>Vertretung</th><th>Status</th><th class="align-right">Aktion</th></tr>
+                            </thead>
+                            <tbody id="dashboard-requests"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </section>
+
+            <section id="view-my-vacation" class="app-page" data-page="my-vacation">
+                <div class="page-heading">
+                    <div>
+                        <span class="eyebrow">Selbstservice</span>
+                        <h1>Mein Urlaub</h1>
+                        <p>Anträge einreichen, bearbeiten und die komplette Urlaubshistorie einsehen.</p>
+                    </div>
+                    <button class="button button-primary employee-only" type="button" data-action="open-request">Neuer Antrag</button>
+                </div>
+
+                <div class="balance-card">
+                    <div class="balance-ring" id="balance-ring">
+                        <strong id="balance-percent">0%</strong><small>verplant</small>
+                    </div>
+                    <div class="balance-content">
+                        <span class="eyebrow">Urlaubskonto <span id="my-year"></span></span>
+                        <h2><span id="my-remaining">0</span> Tage verfügbar</h2>
+                        <div class="balance-scale"><span id="balance-used" style="width:0%"></span></div>
+                        <div class="balance-legend">
+                            <span><i class="legend-dot approved"></i><b id="my-approved">0</b> genehmigt</span>
+                            <span><i class="legend-dot pending"></i><b id="my-pending">0</b> offen</span>
+                            <span><i class="legend-dot available"></i><b id="my-available">0</b> verfügbar</span>
+                        </div>
+                    </div>
+                </div>
+
+                <section class="panel">
+                    <div class="panel-header">
+                        <div><span class="eyebrow">Historie</span><h2>Meine Urlaubsanträge</h2></div>
+                    </div>
+                    <div id="my-request-list" class="request-card-list"></div>
+                </section>
+            </section>
+
+            <section id="view-calendar" class="app-page" data-page="calendar">
+                <div class="page-heading">
+                    <div>
+                        <span class="eyebrow">Teamplanung</span>
+                        <h1>Urlaubskalender 2027</h1>
+                        <p>Genehmigte und offene Urlaube zentral im Blick.</p>
+                    </div>
+                    <div class="year-switcher">
+                        <button class="icon-button" type="button" data-action="previous-year" aria-label="Vorheriges Jahr">‹</button>
+                        <strong id="calendar-year">2027</strong>
+                        <button class="icon-button" type="button" data-action="next-year" aria-label="Nächstes Jahr">›</button>
+                    </div>
+                </div>
+
+                <section class="plant-filter-panel" aria-label="Kalender nach Anlage filtern">
+                    <div>
+                        <span class="eyebrow">Anlagenansicht</span>
+                        <p>Urlaube direkt für den gewünschten Arbeitsbereich anzeigen.</p>
+                    </div>
+                    <div id="plant-filter-buttons" class="plant-filter-buttons" aria-label="Anlage auswählen"></div>
+                </section>
+
+                <div class="filter-bar">
+                    <label class="search-field"><span>Suche</span><input id="calendar-search" type="search" placeholder="Mitarbeiter suchen"></label>
+                    <label><span>Position</span><select id="calendar-position-filter"></select></label>
+                    <label><span>Status</span><select id="calendar-status-filter"><option value="">Alle Status</option><option value="submitted">Eingereicht</option><option value="approved">Genehmigt</option><option value="rejected">Abgelehnt</option></select></label>
+                    <div class="calendar-legend">
+                        <span><i class="legend-dot approved"></i>Genehmigt</span>
+                        <span><i class="legend-dot pending"></i>Eingereicht</span>
+                        <span><i class="legend-dot conflict"></i>Konflikt</span>
+                        <span><i class="legend-dot holiday"></i>NRW-Feiertag</span>
+                        <span><i class="legend-dot company"></i>Betriebsferien</span>
+                        <span><i class="legend-dot blocked"></i>Urlaubssperre</span>
+                    </div>
+                </div>
+
+                <div id="calendar-alerts" class="calendar-alerts"></div>
+
+                <section class="calendar-panel">
+                    <div class="calendar-toolbar">
+                        <div><span class="eyebrow">Jahresübersicht</span><h2 id="calendar-scope">Alle Mitarbeiter</h2></div>
+                        <div class="calendar-quick-actions">
+                            <button class="button button-small button-secondary" type="button" data-action="scroll-conflict">Zum Konflikt</button>
+                            <button class="button button-small button-primary" type="button" data-action="open-request">Urlaub beantragen</button>
+                        </div>
+                    </div>
+                    <div class="timeline-scroll" id="timeline-scroll">
+                        <div id="calendar-timeline" class="calendar-timeline"></div>
+                    </div>
+                </section>
+                <p class="calendar-privacy-note">Interne Teamplanung: sichtbare Namen und Urlaubszeiträume dienen der Personal- und Anlagenplanung. Die zulässige Nutzung muss vor Produktivbetrieb geprüft und dokumentiert werden.</p>
+                <div class="calendar-months" id="calendar-months"></div>
+            </section>
+
+            <section id="view-approvals" class="app-page" data-page="approvals">
+                <div class="page-heading">
+                    <div>
+                        <span class="eyebrow">Entscheidung</span>
+                        <h1>Urlaubsfreigaben</h1>
+                        <p>Konflikte prüfen und Anträge nachvollziehbar entscheiden.</p>
+                    </div>
+                    <div class="approval-count" id="approval-count-box"><strong>0</strong><span>offene Anträge</span></div>
+                </div>
+                <div id="approval-alerts" class="notice-stack"></div>
+                <section class="panel">
+                    <div class="panel-header">
+                        <div><span class="eyebrow">Arbeitsliste</span><h2>Zu bearbeitende Anträge</h2></div>
+                        <div class="segmented-control" id="approval-filter">
+                            <button class="active" type="button" data-status="">Alle</button>
+                            <button type="button" data-status="submitted">Offen</button>
+                            <button type="button" data-status="approved">Genehmigt</button>
+                            <button type="button" data-status="rejected">Abgelehnt</button>
+                        </div>
+                    </div>
+                    <div id="approval-list" class="approval-list"></div>
+                </section>
+            </section>
+
+            <section id="view-admin" class="app-page" data-page="admin">
+                <div class="page-heading">
+                    <div>
+                        <span class="eyebrow">Administration</span>
+                        <h1>Mitarbeiter &amp; Einstellungen</h1>
+                        <p>Personal, Urlaubskonten, Positionen und Vertretungen konfigurieren.</p>
+                    </div>
+                    <div class="heading-actions">
+                        <button class="button button-secondary" type="button" data-action="print-blank">Blanko-Druck</button>
+                        <button class="button button-secondary" type="button" data-action="print-all-employees">Sammeldruck</button>
+                        <button class="button button-primary" type="button" data-action="open-employee-modal">Mitarbeiter anlegen</button>
+                    </div>
+                </div>
+
+                <div class="admin-tabs" id="admin-tabs">
+                    <button class="active" type="button" data-tab="employees">Mitarbeiter</button>
+                    <button type="button" data-tab="positions">Positionen</button>
+                    <button type="button" data-tab="plants-rules">Anlagen &amp; Kalender</button>
+                    <button type="button" data-tab="settings">Einstellungen</button>
+                </div>
+
+                <section class="admin-tab active" data-admin-tab="employees">
+                    <div class="admin-grid">
+                        <div class="panel admin-table-panel">
+                            <div class="panel-header">
+                                <div><span class="eyebrow">Stammdaten</span><h2>Mitarbeiterübersicht</h2></div>
+                                <label class="compact-search"><input id="employee-search" type="search" placeholder="Mitarbeiter suchen"></label>
+                            </div>
+                            <div id="employee-table" class="employee-table"></div>
+                        </div>
+                        <aside class="panel employee-help">
+                            <span class="admin-illustration">♙</span>
+                            <h3>Ein Login für alles</h3>
+                            <p>Mitarbeiter verwenden Vorname, Nachname und die vierstellige PIN.</p>
+                            <ul>
+                                <li>PIN wird in der Produktivversion nur gehasht gespeichert.</li>
+                                <li>Positionen steuern Konfliktregeln.</li>
+                                <li>Vertretungen werden pro Person gepflegt.</li>
+                            </ul>
+                        </aside>
+                    </div>
+                </section>
+
+                <section class="admin-tab" data-admin-tab="positions">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div><span class="eyebrow">Kapazität</span><h2>Positionen und Mindestbesetzung</h2></div>
+                            <button class="button button-secondary" type="button" data-action="add-position">Position hinzufügen</button>
+                        </div>
+                        <div id="position-cards" class="position-cards"></div>
+                    </div>
+                </section>
+
+                <section class="admin-tab" data-admin-tab="plants-rules">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <div><span class="eyebrow">Bereiche</span><h2>Anlagen und Farben</h2></div>
+                            <button class="button button-secondary" type="button" data-action="add-plant">Anlage hinzufügen</button>
+                        </div>
+                        <div id="plant-admin-cards" class="plant-admin-cards"></div>
+                    </div>
+                    <div class="rules-grid">
+                        <section class="panel setting-card">
+                            <div class="panel-header"><div><span class="eyebrow">Kalenderregeln</span><h2>Zeitraum eintragen</h2></div></div>
+                            <form id="calendar-rule-form" class="calendar-rule-form">
+                                <label><span>Bezeichnung</span><input id="calendar-rule-name" placeholder="z. B. Betriebsferien Weihnachten" required></label>
+                                <label><span>Art</span><select id="calendar-rule-type"><option value="company">Betriebsferien</option><option value="blocked">Urlaubssperre</option></select></label>
+                                <label><span>Von</span><input id="calendar-rule-start" type="date" required></label>
+                                <label><span>Bis</span><input id="calendar-rule-end" type="date" required></label>
+                                <button class="button button-primary" type="submit">Zeitraum speichern</button>
+                            </form>
+                        </section>
+                        <section class="panel">
+                            <div class="panel-header"><div><span class="eyebrow">Übersicht</span><h2>Betriebsferien und Sperren</h2></div></div>
+                            <div id="calendar-rule-list" class="calendar-rule-list"></div>
+                        </section>
+                    </div>
+                </section>
+
+                <section class="admin-tab" data-admin-tab="settings">
+                    <div class="settings-grid">
+                        <section class="panel setting-card">
+                            <div class="panel-header"><div><span class="eyebrow">Jahr</span><h2>Urlaubsregeln</h2></div></div>
+                            <label><span>Standard-Urlaubsanspruch</span><input id="setting-default-days" type="number" min="0" max="60" value="30"></label>
+                            <label><span>Erinnerung vor Urlaub</span><select id="setting-reminder-days"><option value="7">7 Tage</option><option value="3">3 Tage</option><option value="14">14 Tage</option></select></label>
+                            <label class="switch-row"><span>Wochenenden automatisch ausschließen</span><input id="setting-weekends" type="checkbox" checked></label>
+                            <button class="button button-primary" type="button" data-action="save-settings">Speichern</button>
+                        </section>
+                        <section class="panel setting-card">
+                            <div class="panel-header"><div><span class="eyebrow">Vorlage</span><h2>Unternehmensdaten</h2></div></div>
+                            <label><span>Firma</span><input id="setting-company" value="KBL Baurhenn + Lux GmbH"></label>
+                            <label><span>Anschrift</span><input id="setting-address" value="Werdohler Landstr. 126 · 58513 Lüdenscheid"></label>
+                            <label><span>Unterzeile auf der Login-Seite</span><input id="setting-login-subtitle" placeholder="Leer = ausblenden"></label>
+                            <label><span>Login-Beschreibung</span><textarea id="setting-login-description" rows="3" placeholder="Leer = ausblenden"></textarea></label>
+                            <label><span>Planungsjahr</span><input id="setting-year" type="number" value="2027"></label>
+                            <button class="button button-primary" type="button" data-action="save-settings">Speichern</button>
+                        </section>
+                    </div>
+                </section>
+            </section>
+        </main>
+    </div>
+
+    <dialog id="request-modal" class="modal">
+        <form method="dialog" id="request-form" class="modal-card">
+            <div class="modal-header">
+                <div><span class="eyebrow">Urlaubsantrag</span><h2 id="request-modal-title">Neuen Urlaub beantragen</h2></div>
+                <button class="icon-button" type="button" data-close-modal="request-modal">×</button>
+            </div>
+            <div class="modal-body">
+                <input id="request-id" type="hidden">
+                <div class="form-grid">
+                    <label><span>Erster Urlaubstag</span><input id="request-start" type="date" required></label>
+                    <label><span>Letzter Urlaubstag</span><input id="request-end" type="date" required></label>
+                    <label>
+                        <span>Vertretung</span>
+                        <select id="request-representative" required></select>
+                        <small id="request-representative-hint" class="field-hint"></small>
+                    </label>
+                    <label><span>Urlaubsart</span><select id="request-type"><option value="urlaub">Erholungsurlaub</option><option value="sonderurlaub">Sonderurlaub</option><option value="unpaid">UB · Unbezahlter Urlaub</option></select></label>
+                </div>
+                <label><span>Bemerkung / Übergabe</span><textarea id="request-note" rows="3" placeholder="Optional, z. B. Übergabe der offenen Aufträge"></textarea></label>
+                <div class="request-preview">
+                    <div><span>Arbeitstage</span><strong id="request-workdays">0 Tage</strong></div>
+                    <div><span>Rest danach</span><strong id="request-rest">0 Tage</strong></div>
+                </div>
+                <div id="request-conflict-preview" class="notice-stack"></div>
+                <p class="form-hint">Mit dem Einreichen wird der Antrag zur Freigabe an die Geschäftsleitung übergeben.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="button button-secondary" type="button" data-close-modal="request-modal">Abbrechen</button>
+                <button id="request-submit-label" class="button button-primary" type="submit" value="submit">Antrag einreichen</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="decision-modal" class="modal">
+        <form method="dialog" id="decision-form" class="modal-card">
+            <div class="modal-header">
+                <div><span class="eyebrow">Freigabe</span><h2 id="decision-title">Antrag prüfen</h2></div>
+                <button class="icon-button" type="button" data-close-modal="decision-modal">×</button>
+            </div>
+            <div class="modal-body">
+                <input id="decision-id" type="hidden">
+                <div id="decision-summary"></div>
+                <label><span>Begründung / Hinweis</span><textarea id="decision-reason" rows="4" placeholder="Bei Ablehnung ist eine kurze Begründung erforderlich."></textarea></label>
+            </div>
+            <div class="modal-footer">
+                <button class="button button-secondary button-reject" type="button" data-decision="rejected">Ablehnen</button>
+                <button class="button button-primary" type="button" data-decision="approved">Genehmigen</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="employee-modal" class="modal">
+        <form method="dialog" id="employee-form" class="modal-card">
+            <div class="modal-header">
+                <div><span class="eyebrow">Stammdaten</span><h2 id="employee-modal-title">Mitarbeiter anlegen</h2></div>
+                <button class="icon-button" type="button" data-close-modal="employee-modal">×</button>
+            </div>
+            <div class="modal-body">
+                <input id="employee-id" type="hidden">
+                <div class="form-grid">
+                    <label><span>Vorname</span><input id="employee-firstname" required></label>
+                    <label><span>Nachname</span><input id="employee-lastname" required></label>
+                    <label><span>Position</span><select id="employee-position" required></select></label>
+                    <label><span>Rolle</span><select id="employee-role"><option value="employee">Mitarbeiter</option><option value="approver">Genehmiger</option><option value="admin">Administrator</option></select></label>
+                    <label><span>Individueller Jahresanspruch</span><input id="employee-days" type="number" min="0" max="100" step="0.5" required></label>
+                    <label><span>PIN</span><input id="employee-pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]*" placeholder="4-stellig" required></label>
+                    <fieldset class="full-width plant-assignment">
+                        <legend>Anlagenzuordnung</legend>
+                        <p>Mehrere Anlagen können ausgewählt werden.</p>
+                        <div id="employee-plants" class="plant-choice-grid"></div>
+                    </fieldset>
+                    <label class="full-width"><span>Vertretung</span><select id="employee-representative"></select></label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="button button-secondary" type="button" data-close-modal="employee-modal">Abbrechen</button>
+                <button class="button button-primary" type="submit" value="save">Speichern</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="employee-vacation-modal" class="modal modal-wide">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div><span class="eyebrow">Mitarbeiterakte</span><h2 id="employee-vacation-title">Urlaubsübersicht</h2></div>
+                <button class="icon-button" type="button" data-close-modal="employee-vacation-modal">×</button>
+            </div>
+            <div class="modal-body">
+                <div id="employee-vacation-summary"></div>
+                <div id="employee-vacation-list" class="employee-vacation-list"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="button button-secondary" type="button" data-close-modal="employee-vacation-modal">Schließen</button>
+                <button id="employee-vacation-print" class="button button-primary" type="button">Jahresanträge drucken</button>
+            </div>
+        </div>
+    </dialog>
+
+    <dialog id="pin-modal" class="modal modal-small">
+        <form method="dialog" id="pin-form" class="modal-card">
+            <div class="modal-header">
+                <div><span class="eyebrow">Sicherheit</span><h2>PIN ändern</h2></div>
+                <button class="icon-button" type="button" data-close-modal="pin-modal">×</button>
+            </div>
+            <div class="modal-body">
+                <label><span>Neue PIN</span><input id="new-pin" type="password" inputmode="numeric" minlength="4" maxlength="4" pattern="[0-9]*" required></label>
+                <label><span>PIN wiederholen</span><input id="repeat-pin" type="password" inputmode="numeric" minlength="4" maxlength="4" pattern="[0-9]*" required></label>
+                <p id="pin-error" class="form-error" hidden></p>
+            </div>
+            <div class="modal-footer">
+                <button class="button button-secondary" type="button" data-close-modal="pin-modal">Abbrechen</button>
+                <button class="button button-primary" type="submit">PIN speichern</button>
+            </div>
+        </form>
+    </dialog>
+
+    <section id="print-sheet" class="print-sheet" aria-hidden="true">
+        <div class="print-header">
+            <div><span id="print-company">KBL Baurhenn + Lux GmbH</span><small id="print-address">Werdohler Landstr. 126 · 58513 Lüdenscheid</small></div>
+            <div class="print-title"><h1>URLAUBSANTRAG</h1><strong id="print-year">2027</strong></div>
+        </div>
+        <p class="print-intro">Bitte rechtzeitig vor Urlaubsantritt einreichen.</p>
+        <section class="print-section">
+            <h2>1. MITARBEITERDATEN &amp; URLAUBSANSPRUCH</h2>
+            <div class="print-grid">
+                <div class="print-field print-wide"><span>Name, Vorname</span><b id="print-name"></b></div>
+                <div class="print-field"><span>Urlaubsjahr</span><b id="print-year-value"></b></div>
+                <div class="print-field"><span>Jahresanspruch (Tage)</span><b id="print-entitlement"></b></div>
+                <div class="print-field print-full"><span>Urlaubsart</span><b id="print-request-type"></b></div>
+            </div>
+        </section>
+        <section class="print-section">
+            <h2>2. BEANTRAGTE URLAUBSZEITRÄUME</h2>
+            <table class="print-table">
+                <thead><tr><th>Nr.</th><th>Erster Urlaubstag<br>(vom)</th><th>Letzter Urlaubstag<br>(bis)</th><th>Urlaubstage<br>(Arbeitstage)</th><th>Bemerkung / Vertretung</th></tr></thead>
+                <tbody id="print-periods"></tbody>
+            </table>
+            <div class="print-sums">
+                <div><span>Gesamtsumme beantragter Urlaubstage</span><b id="print-total"></b></div>
+                <div><span>Resturlaub (Tage)</span><b id="print-remaining"></b></div>
+            </div>
+        </section>
+        <section class="print-section">
+            <h2>3. GENEHMIGUNG &amp; UNTERSCHRIFTEN</h2>
+            <div id="print-status-stamp" class="print-status-stamp">OFFEN</div>
+            <div class="print-decision">
+                <span>Entscheidung Geschäftsleitung:</span>
+                <b id="print-approved" class="print-approved">☐ Genehmigt</b>
+                <b id="print-rejected" class="print-rejected">☐ Abgelehnt</b>
+                <span id="print-reason" class="print-reason-line"></span>
+            </div>
+            <div class="signatures">
+                <div><span></span><b>Datum / Unterschrift Mitarbeiter</b></div>
+                <div><span></span><b>Datum / Unterschrift Geschäftsleitung</b></div>
+            </div>
+        </section>
+        <footer class="print-footer" id="print-footer">KBL Baurhenn + Lux GmbH · Werdohler Landstr. 126 · 58513 Lüdenscheid</footer>
+    </section>
+
+    <div id="toast-region" class="toast-region" aria-live="polite"></div>
+    <script src="app.js"></script>
+</body>
+</html>
